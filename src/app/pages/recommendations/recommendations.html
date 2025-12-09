@@ -1,0 +1,60 @@
+<div class="center-screen-vertical container">
+  <header class="header">
+    <div>
+      <h2 class="page-title">Loto Guess</h2>
+      <div class="muted">Gerador com IA — recomendações salvas</div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button (click)="generate()" [disabled]="generating">{{ generating ? 'Gerando...' : 'Gerar Recomendação' }}</button>
+      <button (click)="logout()" class="ghost">Sair</button>
+    </div>
+  </header>
+
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>Recomendações</h3>
+      <div class="muted">Total: {{ recommendations.length }}</div>
+    </div>
+
+    <div *ngIf="loading" class="box">Carregando...</div>
+
+    <div *ngIf="!loading && recommendations.length === 0" class="box">Nenhuma recomendação salva.</div>
+
+    <div *ngIf="!loading && recommendations.length > 0">
+      <div *ngFor="let r of recommendations" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="muted text-xs">Gerado em {{ r.created_at || '-' }}</div>
+            <div class="numbers" style="margin-top:6px;">
+              <ng-container *ngFor="let n of normalizeNumbers(r.numeros)">
+                <span>{{ n }}</span>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="just" *ngIf="r.justificativa">{{ r.justificativa }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- modal rendered when showModal -->
+  <app-modal *ngIf="showModal" (close)="closeModal()">
+    <h4>Recomendação gerada</h4>
+
+    <div style="margin:8px 0;">
+      <div class="big">{{ formatNumbersForDisplay(generated?.numeros) }}</div>
+      <div *ngIf="generated?.justificativa" class="muted">{{ generated.justificativa }}</div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button (click)="closeModal()" class="ghost">Fechar</button>
+      <button (click)="saveGenerated()" [disabled]="saving">{{ saving ? 'Salvando...' : 'Gravar recomendação' }}</button>
+    </div>
+  </app-modal>
+
+  <!-- toast -->
+  <div *ngIf="toast" [class]="toast.type === 'error' ? 'toast toast-error' : 'toast toast-success'">
+    {{ toast.text }}
+  </div>
+</div>

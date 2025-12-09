@@ -1,0 +1,21 @@
+<div class="center-screen">
+  <div class="box">
+    <h1 class="title">Loto Guess</h1>
+    <p class="muted">Digite a senha para acessar o painel</p>
+
+    <form (submit)="tryLogin(); $event.preventDefault()">
+      <label class="sr-only">Senha</label>
+      <input
+        type="password"
+        [(ngModel)]="password"
+        name="password"
+        placeholder="Senha"
+        required
+      />
+      <div *ngIf="error" class="error">{{ error }}</div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+        <button type="submit" [disabled]="loading">{{ loading ? 'Entrando...' : 'Entrar' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

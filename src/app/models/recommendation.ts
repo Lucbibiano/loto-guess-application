@@ -1,0 +1,6 @@
+export interface Recommendation {
+  id?: number;
+  numeros: number[] | string;
+  justificativa?: string;
+  created_at?: string;
+}

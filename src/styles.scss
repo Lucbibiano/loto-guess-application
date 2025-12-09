@@ -1,1 +1,41 @@
-/* You can add global styles to this file, and also import other style files */
+/* global styles (minimal) */
+* { box-sizing: border-box; }
+html, body, #app-root { height: 100%; margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: #f3f4f6; color: #0f172a; }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 16px; }
+
+/* center helpers */
+.center-screen { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.center-screen-vertical { padding: 24px; }
+
+/* boxes */
+.box { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 6px 20px rgba(2,6,23,0.06); }
+.title { color: #0f4aa0; margin-bottom: 6px; font-size: 20px; }
+.muted { color: #64748b; font-size: 14px; }
+.header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom: 16px; }
+
+/* input/button */
+input[type="password"], input[type="text"], textarea { width:100%; padding:10px 12px; border-radius:8px; border:1px solid #e6eef7; margin-bottom:10px; }
+button { cursor:pointer; padding:8px 12px; border-radius:8px; border:none; background:#0f4aa0; color:#fff; }
+button.ghost { background:transparent; color:#0f172a; border:1px solid #e6eef7; padding:6px 10px; border-radius:8px; }
+button[disabled] { opacity:0.6; cursor:default; }
+
+/* cards/numbers */
+.card { background:#fff; border-radius:10px; padding:12px; margin-bottom:12px; box-shadow: 0 4px 12px rgba(2,6,23,0.04); }
+.numbers span { display:inline-block; padding:6px 8px; border-radius:8px; background:#eaf2ff; color:#0f4aa0; margin-right:6px; font-weight:600; }
+
+/* modal */
+.modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index: 999; }
+.modal-box { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); background:#fff; padding:20px; border-radius:12px; max-width:520px; width:90%; z-index:1000; box-shadow: 0 12px 40px rgba(2,6,23,0.25); }
+.modal-close { position:absolute; right:10px; top:8px; background:transparent; border:none; font-size:16px; cursor:pointer; }
+
+/* small util */
+.text-xs { font-size:12px; }
+.just { margin-top:8px; color:#334155; }
+
+/* toast */
+.toast { position: fixed; top: 16px; right: 16px; padding: 10px 14px; border-radius: 8px; color: white; z-index: 2000; }
+.toast-error { background: #ef4444; }
+.toast-success { background: #10b981; }
+.big { font-size:18px; font-weight:600; margin:8px 0; }
+.error { color:#b91c1c; margin-bottom:8px; }

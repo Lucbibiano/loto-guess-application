@@ -1,35 +1,71 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Recommendation } from '../../models/recommendation';
 import { ApiService } from '../../services/api';
 import { ModalComponent } from '../../shared/modal/modal';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   standalone: true,
   selector: 'app-recommendations',
-  imports: [CommonModule, ModalComponent],
+  imports: [CommonModule, ModalComponent, ModalComponent, MatButtonModule, MatIconModule],
   templateUrl: './recommendations.html',
 })
 export class RecommendationsComponent {
   recommendations: Recommendation[] = [];
-  loading = false;
+  loadingScreen = false;
   generating = false;
+  updatingContests = false;
+  contestsUpToDate = false;
   generated: any = null;
   showModal = false;
   saving = false;
+  latestContestNumber: number | null = null;
   toast: { type: string; text: string } | null = null;
 
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) {
     this.load();
   }
 
-  load() {
-    this.loading = true;
+  private triggerUIUpdate() {
+    try {
+      this.cdr.markForCheck();
+      this.cdr.detectChanges();
+    } catch {
+      console.warn('Failed to trigger UI update');
+    }
+  }
+
+  private getReccomendations(): void {
     this.api.getRecommendations().subscribe({
-      next: (r) => (this.recommendations = r || []),
-      error: () => (this.toast = { type: 'error', text: 'Falha ao carregar' }),
-      complete: () => (this.loading = false),
+      next: (r) => {
+        this.recommendations = r || [];
+      },
+      error: () => {
+        this.showToast('error', 'Falha ao carregar recomendações');
+      },
+      complete: () => {
+        this.loadingScreen = false;
+        this.triggerUIUpdate();
+      },
     });
+  }
+
+  private load() {
+    this.loadingScreen = true;
+    if (!this.contestsUpToDate) {
+      this.updateContests();
+    }
+    this.getReccomendations();
+  }
+
+  private showToast(type: string, text: string) {
+    this.toast = { type, text };
+    setTimeout(() => {
+      this.toast = null;
+      this.triggerUIUpdate();
+    }, 2000);
   }
 
   generate() {
@@ -37,12 +73,41 @@ export class RecommendationsComponent {
     this.generated = null;
     this.api.generateRecommendation().subscribe({
       next: (res) => {
-        const payload = res?.numeros ? res : (res?.recommendation || res);
+        const payload = res?.numeros ? res : res?.recommendation || res;
         this.generated = payload;
         this.showModal = true;
       },
-      error: (err) => (this.toast = { type: 'error', text: err?.message || 'Erro gerar' }),
-      complete: () => (this.generating = false),
+      error: () => this.showToast('error', 'Falha ao gerar a recomendação.'),
+      complete: () => {
+        this.generating = false;
+        this.triggerUIUpdate();
+      },
+    });
+  }
+
+  updateContests(): void {
+    this.updatingContests = true;
+    this.api.fetchContests().subscribe({
+      next: (res) => {
+        this.latestContestNumber = res.totalStored ? res.totalStored : null;
+        this.showToast('success', 'Concursos atualizados');
+      },
+      error: () => this.showToast('error', 'Falha ao atualizar concursos'),
+      complete: () => {
+        this.updatingContests = false;
+        this.contestsUpToDate = true;
+        this.triggerUIUpdate();
+      },
+    });
+  }
+
+  deleteRecommendation(id: number | undefined) {
+    this.api.deleteRecommendation(id || 0).subscribe({
+      next: () => {
+        this.showToast('success', 'Recomendação deletada com sucesso');
+        this.load();
+      },
+      error: () => this.showToast('error', 'Falha ao deletar recomendação'),
     });
   }
 
@@ -82,20 +147,20 @@ export class RecommendationsComponent {
 
   async saveGenerated() {
     if (!this.generated?.numeros) {
-      this.toast = { type: 'error', text: 'Nada a salvar' };
+      this.showToast('error', 'Nada a salvar');
       return;
     }
 
     const nums = this.normalizeNumbers(this.generated.numeros);
     const uniques = Array.from(new Set(nums));
     if (uniques.length !== 15) {
-      this.toast = { type: 'error', text: 'Recomendação deve ter 15 números únicos' };
+      this.showToast('error', 'Recomendação deve ter 15 números únicos');
       return;
     }
 
     const payload: Recommendation = {
       numeros: uniques.sort((a, b) => a - b),
-      justificativa: (this.generated.justificativa || 'Gerado via IA').toString().slice(0, 200)
+      justificativa: (this.generated.justificativa || 'Gerado via IA').toString().slice(0, 200),
     };
 
     this.saving = true;
@@ -103,10 +168,10 @@ export class RecommendationsComponent {
       next: () => {
         this.showModal = false;
         this.generated = null;
-        this.toast = { type: 'success', text: 'Recomendação salva' };
+        this.showToast('success', 'Recomendação salva com sucesso');
         this.load();
       },
-      error: (err) => (this.toast = { type: 'error', text: err?.message || 'Falha ao salvar' }),
+      error: () => this.showToast('error', 'Falha ao salvar recomendação'),
       complete: () => (this.saving = false),
     });
   }

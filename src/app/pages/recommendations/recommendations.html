@@ -5,31 +5,62 @@
       <div class="muted">Gerador com IA — recomendações salvas</div>
     </div>
 
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button (click)="generate()" [disabled]="generating">{{ generating ? 'Gerando...' : 'Gerar Recomendação' }}</button>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <div class="muted">Último concurso apurado - {{ latestContestNumber || '-' }}</div>
+      <button (click)="updateContests()" [disabled]="updatingContests">
+        {{ generating ? 'Atualizando...' : 'Atualizar concursos' }}
+      </button>
+      <button (click)="generate()" [disabled]="generating">
+        {{ generating ? 'Gerando...' : 'Gerar Recomendação' }}
+      </button>
       <button (click)="logout()" class="ghost">Sair</button>
     </div>
   </header>
 
   <section>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      "
+    >
       <h3>Recomendações</h3>
       <div class="muted">Total: {{ recommendations.length }}</div>
     </div>
 
-    <div *ngIf="loading" class="box">Carregando...</div>
+    <div *ngIf="loadingScreen" class="box">Carregando...</div>
 
-    <div *ngIf="!loading && recommendations.length === 0" class="box">Nenhuma recomendação salva.</div>
+    <div *ngIf="!loadingScreen && recommendations.length === 0" class="box">
+      Nenhuma recomendação salva.
+    </div>
 
-    <div *ngIf="!loading && recommendations.length > 0">
+    <div *ngIf="!loadingScreen && recommendations.length > 0">
       <div *ngFor="let r of recommendations" class="card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start">
           <div>
-            <div class="muted text-xs">Gerado em {{ r.created_at || '-' }}</div>
-            <div class="numbers" style="margin-top:6px;">
-              <ng-container *ngFor="let n of normalizeNumbers(r.numeros)">
-                <span>{{ n }}</span>
-              </ng-container>
+            <div class="muted text-xs">Gerado em {{ r.created_at | date:'medium' }}</div>
+
+            <div class="row">
+              <div class="col numbers d-flex flex-wrap" style="margin-top: 6px">
+                <div class="d-flex flex-wrap gap-2">
+                  <ng-container *ngFor="let n of normalizeNumbers(r.numeros)">
+                    <span class="px-2 py-1">{{ n }}</span>
+                  </ng-container>
+                </div>
+              </div>
+
+              <div class="col-auto d-flex align-items-start" style="margin-top: 6px;">
+                <button
+                  mat-icon-button
+                  color="warn"
+                  (click)="deleteRecommendation(r.id)"
+                  aria-label="Excluir recomendação"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -42,14 +73,16 @@
   <app-modal *ngIf="showModal" (close)="closeModal()">
     <h4>Recomendação gerada</h4>
 
-    <div style="margin:8px 0;">
+    <div style="margin: 8px 0">
       <div class="big">{{ formatNumbersForDisplay(generated?.numeros) }}</div>
       <div *ngIf="generated?.justificativa" class="muted">{{ generated.justificativa }}</div>
     </div>
 
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+    <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px">
       <button (click)="closeModal()" class="ghost">Fechar</button>
-      <button (click)="saveGenerated()" [disabled]="saving">{{ saving ? 'Salvando...' : 'Gravar recomendação' }}</button>
+      <button (click)="saveGenerated()" [disabled]="saving">
+        {{ saving ? 'Salvando...' : 'Gravar recomendação' }}
+      </button>
     </div>
   </app-modal>
 

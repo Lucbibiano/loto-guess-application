@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -10,12 +10,19 @@ import { ApiService } from '../../services/api';
   imports: [CommonModule, FormsModule],
   templateUrl: './login.html',
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   password = '';
   loading = false;
   error = '';
 
   constructor(private api: ApiService, private router: Router) {}
+
+  ngOnInit() {
+    if(localStorage && localStorage.getItem('lg_logged_in'))
+    if (localStorage.getItem('lg_logged_in') === 'true') {
+      this.router.navigate(['/recommendations']);
+    }
+  }
 
   tryLogin() {
     this.error = '';
@@ -30,7 +37,7 @@ export class LoginComponent {
         this.error = err?.error?.message || err?.message || 'Falha ao autenticar';
         this.loading = false;
       },
-      complete: () => (this.loading = false)
+      complete: () => (this.loading = false),
     });
   }
 }

@@ -7,36 +7,44 @@ import { Recommendation } from '../models/recommendation';
   providedIn: 'root',
 })
 export class ApiService {
-  private base = '';
+  private base = '/api';
 
   constructor(private http: HttpClient) {}
 
   login(password: string): Observable<any> {
-    return this.http.post(`${this.base}/auth/login`, { password });
+    return this.http.post(`${this.base}/v1/auth/login`, { password });
   }
 
   getRecommendations(): Observable<Recommendation[]> {
     const headers = this.authHeader();
-    return this.http.get<Recommendation[]>(`${this.base}/recommendations`, { headers });
+    return this.http.get<Recommendation[]>(`${this.base}/v1/recommendations`, { headers });
   }
 
   saveRecommendation(payload: Recommendation): Observable<any> {
     const headers = this.authHeader();
-    return this.http.post(`${this.base}/recommendations`, payload, { headers });
+    return this.http.post(`${this.base}/v1/recommendations`, payload, { headers });
+  }
+
+  deleteRecommendation(deleteId: number): Observable<any> {
+    const headers = this.authHeader();
+    return this.http.delete(`${this.base}/v1/recommendations/${deleteId}`, { headers });
   }
 
   generateRecommendation(): Observable<any> {
     const headers = this.authHeader();
-    return this.http.post(`${this.base}/generate/guess-with-ia`, {}, { headers });
+    return this.http.post(`${this.base}/v1/generate/guess-with-ia`, {}, { headers });
   }
 
   fetchContests(): Observable<any> {
     const headers = this.authHeader();
-    return this.http.post(`${this.base}/contests/fetch-new`, {}, { headers });
+    return this.http.post(`${this.base}/v1/contests/fetch-new`, {}, { headers });
   }
 
   private authHeader(): HttpHeaders {
-    const token = localStorage.getItem('lg_token');
-    return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : new HttpHeaders();
+    if(localStorage.getItem('lg_token')) {
+      return new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('lg_token')}` });
+    } else {
+      return new HttpHeaders();
+    }
   }
 }

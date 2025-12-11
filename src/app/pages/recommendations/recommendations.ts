@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 @Component({
   standalone: true,
   selector: 'app-recommendations',
+  styleUrl: './recommendations.scss',
   imports: [CommonModule, ModalComponent, ModalComponent, MatButtonModule, MatIconModule],
   templateUrl: './recommendations.html',
 })

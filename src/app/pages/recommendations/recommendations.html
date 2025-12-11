@@ -1,7 +1,10 @@
 <div class="center-screen-vertical container">
   <header class="header">
     <div>
-      <h2 class="page-title">Loto Guess</h2>
+<h2 class="page-title">
+  <span class="icon">🎯</span>
+  <span class="title-text">Loto Guess</span>
+</h2>
       <div class="muted">Gerador com IA — recomendações salvas</div>
       <div class="muted">Último concurso apurado {{ latestContestNumber || '-' }}</div>
     </div>
@@ -44,7 +47,7 @@
         <div style="display: flex; justify-content: space-between; align-items: flex-start">
           <div>
             <div class="muted text-xs">Gerado em {{ r.created_at | date : 'medium' }}</div>
-            
+
             <div class="muted text-xs">Gerado por {{ r.fonte }}</div>
 
             <div class="row">

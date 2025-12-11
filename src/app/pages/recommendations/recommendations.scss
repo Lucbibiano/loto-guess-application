@@ -1,0 +1,17 @@
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-text {
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #00a2ff, #4b4c8d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.icon {
+  font-size: 30px; /* opcional */
+}

@@ -3,4 +3,5 @@ export interface Recommendation {
   numeros: number[] | string;
   justificativa?: string;
   created_at?: string;
+  fonte?: string;
 }

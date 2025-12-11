@@ -35,13 +35,18 @@ export class ApiService {
     return this.http.post(`${this.base}/v1/generate/guess-with-ia`, {}, { headers });
   }
 
+  generateRecommendationLogic(): Observable<any> {
+    const headers = this.authHeader();
+    return this.http.post(`${this.base}/v1/generate/guess`, {}, { headers });
+  }
+
   fetchContests(): Observable<any> {
     const headers = this.authHeader();
     return this.http.post(`${this.base}/v1/contests/fetch-new`, {}, { headers });
   }
 
   private authHeader(): HttpHeaders {
-    if(localStorage.getItem('lg_token')) {
+    if (localStorage.getItem('lg_token')) {
       return new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('lg_token')}` });
     } else {
       return new HttpHeaders();

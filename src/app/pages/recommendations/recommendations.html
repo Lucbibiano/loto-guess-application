@@ -3,15 +3,18 @@
     <div>
       <h2 class="page-title">Loto Guess</h2>
       <div class="muted">Gerador com IA — recomendações salvas</div>
+      <div class="muted">Último concurso apurado {{ latestContestNumber || '-' }}</div>
     </div>
 
-    <div style="display: flex; gap: 8px; align-items: center">
-      <div class="muted">Último concurso apurado {{ latestContestNumber || '-' }}</div>
+    <div style="display: flex; gap: 6px; align-items: center">
       <button (click)="updateContests()" [disabled]="updatingContests">
         {{ generating ? 'Atualizando...' : 'Atualizar concursos' }}
       </button>
-      <button (click)="generate()" [disabled]="generating">
-        {{ generating ? 'Gerando...' : 'Gerar Recomendação' }}
+      <button (click)="generate()" [disabled]="generating || generatingAI">
+        {{ generatingAI ? 'Gerando...' : 'Gerar Recomendação com IA' }}
+      </button>
+      <button (click)="generateLogic()" [disabled]="generating || generatingAI">
+        {{ generating ? 'Gerando...' : 'Gerar Recomendação sem IA' }}
       </button>
       <button (click)="logout()" class="ghost">Sair</button>
     </div>
@@ -40,18 +43,23 @@
       <div *ngFor="let r of recommendations" class="card">
         <div style="display: flex; justify-content: space-between; align-items: flex-start">
           <div>
-            <div class="muted text-xs">Gerado em {{ r.created_at | date:'medium' }}</div>
+            <div class="muted text-xs">Gerado em {{ r.created_at | date : 'medium' }}</div>
+            
+            <div class="muted text-xs">Gerado por {{ r.fonte }}</div>
 
             <div class="row">
               <div class="col numbers d-flex flex-wrap" style="margin-top: 6px">
                 <div class="d-flex flex-wrap gap-2">
                   <ng-container *ngFor="let n of normalizeNumbers(r.numeros)">
-                    <span class="px-2 py-1" style="width: 35px;">{{ n }}</span>
+                    <span class="px-2 py-1" style="width: 35px">{{ n }}</span>
                   </ng-container>
                 </div>
               </div>
 
-              <div class="col-auto d-flex align-items-start" style="margin-top: 6px; margin-right: -10%">
+              <div
+                class="col-auto d-flex align-items-start"
+                style="margin-top: 6px; margin-right: -10%"
+              >
                 <button
                   mat-icon-button
                   color="warn"

@@ -16,6 +16,8 @@ export class RecommendationsComponent {
   recommendations: Recommendation[] = [];
   loadingScreen = false;
   generating = false;
+  generatingAI = false
+  generatedBy = '';
   updatingContests = false;
   contestsUpToDate = false;
   generated: any = null;
@@ -69,7 +71,7 @@ export class RecommendationsComponent {
   }
 
   generate() {
-    this.generating = true;
+    this.generatingAI = true;
     this.generated = null;
     this.api.generateRecommendation().subscribe({
       next: (res) => {
@@ -79,7 +81,26 @@ export class RecommendationsComponent {
       },
       error: () => this.showToast('error', 'Falha ao gerar a recomendação.'),
       complete: () => {
+        this.generatingAI = false;
+        this.generatedBy = 'IA';
+        this.triggerUIUpdate();
+      },
+    });
+  }
+
+    generateLogic() {
+    this.generating = true;
+    this.generated = null;
+    this.api.generateRecommendationLogic().subscribe({
+      next: (res) => {
+        const payload = res?.numeros ? res : res?.recommendation || res;
+        this.generated = payload;
+        this.showModal = true;
+      },
+      error: () => this.showToast('error', 'Falha ao gerar a recomendação.'),
+      complete: () => {
         this.generating = false;
+        this.generatedBy = 'Lógica Estatistica';
         this.triggerUIUpdate();
       },
     });
@@ -161,6 +182,7 @@ export class RecommendationsComponent {
     const payload: Recommendation = {
       numeros: uniques.sort((a, b) => a - b),
       justificativa: (this.generated.justificativa || 'Gerado via IA').toString().slice(0, 200),
+      fonte: this.generatedBy
     };
 
     this.saving = true;

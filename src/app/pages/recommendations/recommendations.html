@@ -1,10 +1,10 @@
 <div class="center-screen-vertical container">
   <header class="header">
     <div>
-<h2 class="page-title">
-  <span class="icon">🎯</span>
-  <span class="title-text">Loto Guess</span>
-</h2>
+      <h2 class="page-title">
+        <span class="icon">🎯</span>
+        <span class="title-text">Loto Guess</span>
+      </h2>
       <div class="muted">Gerador com IA — recomendações salvas</div>
       <div class="muted">Último concurso apurado {{ latestContestNumber || '-' }}</div>
     </div>
@@ -48,7 +48,14 @@
           <div>
             <div class="muted text-xs">Gerado em {{ r.created_at | date : 'medium' }}</div>
 
-            <div class="muted text-xs">Gerado por {{ r.fonte }}</div>
+            <div *ngIf="r.fonte !== 'IA'" class="muted text-xs">Gerado por {{ r.fonte }} 📊</div>
+
+            <div *ngIf="r.fonte === 'IA'" class="muted text-xs">Gerado por {{ r.fonte }} 🤖</div>
+
+            <div *ngIf="r.concurso_jogado" class="muted text-xs text-success"> Concurso jogado: {{ r.concurso_jogado }}</div>
+
+            <div *ngIf="!r.concurso_jogado" class="muted text-xs text-danger"> Não jogado</div>
+           
 
             <div class="row">
               <div class="col numbers d-flex flex-wrap" style="margin-top: 6px">
@@ -70,6 +77,15 @@
                   aria-label="Excluir recomendação"
                 >
                   <mat-icon>delete</mat-icon>
+                </button>
+
+                <button
+                  mat-icon-button
+                  color="warn"
+                  (click)="editContest(r.id)"
+                  aria-label="Editar concurso"
+                >
+                  <mat-icon>edit</mat-icon>
                 </button>
               </div>
             </div>
@@ -93,6 +109,24 @@
       <button (click)="closeModal()" class="ghost">Fechar</button>
       <button (click)="saveGenerated()" [disabled]="saving">
         {{ saving ? 'Salvando...' : 'Gravar recomendação' }}
+      </button>
+    </div>
+  </app-modal>
+
+  <app-modal *ngIf="showContestModal" (close)="closeModal()">
+    <h4>Adicionar concurso jogado</h4>
+
+    <form (submit)="saveContest(); $event.preventDefault()">
+      <label class="sr-only">Concurso</label>
+      <input type="text" [(ngModel)]="contest" name="contest" placeholder="Concurso" required />
+
+      <div *ngIf="error" class="error">{{ error }}</div>
+    </form>
+
+    <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px">
+      <button (click)="closeModal()" class="ghost">Fechar</button>
+      <button (click)="saveContest()" [disabled]="savingContest">
+        {{ saving ? 'Salvando...' : 'Salvar' }}
       </button>
     </div>
   </app-modal>

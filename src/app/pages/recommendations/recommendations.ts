@@ -5,25 +5,38 @@ import { ApiService } from '../../services/api';
 import { ModalComponent } from '../../shared/modal/modal';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   standalone: true,
   selector: 'app-recommendations',
   styleUrl: './recommendations.scss',
-  imports: [CommonModule, ModalComponent, ModalComponent, MatButtonModule, MatIconModule],
+  imports: [
+    CommonModule,
+    ModalComponent,
+    ModalComponent,
+    MatButtonModule,
+    MatIconModule,
+    FormsModule,
+  ],
   templateUrl: './recommendations.html',
 })
 export class RecommendationsComponent {
   recommendations: Recommendation[] = [];
   loadingScreen = false;
   generating = false;
-  generatingAI = false
+  generatingAI = false;
   generatedBy = '';
   updatingContests = false;
   contestsUpToDate = false;
   generated: any = null;
   showModal = false;
+  showContestModal = false;
+  savingContest = false;
   saving = false;
+  contest = '';
+  contestId: number | null = null;
+  error = '';
   latestContestNumber: number | null = null;
   toast: { type: string; text: string } | null = null;
 
@@ -89,7 +102,7 @@ export class RecommendationsComponent {
     });
   }
 
-    generateLogic() {
+  generateLogic() {
     this.generating = true;
     this.generated = null;
     this.api.generateRecommendationLogic().subscribe({
@@ -131,6 +144,11 @@ export class RecommendationsComponent {
       },
       error: () => this.showToast('error', 'Falha ao deletar recomendação'),
     });
+  }
+
+  editContest(id: number | undefined) {
+    this.contestId = id || null;
+    this.showContestModal = true;
   }
 
   normalizeNumbers(raw: number[] | string | undefined | null): number[] {
@@ -183,7 +201,7 @@ export class RecommendationsComponent {
     const payload: Recommendation = {
       numeros: uniques.sort((a, b) => a - b),
       justificativa: (this.generated.justificativa || 'Gerado via IA').toString().slice(0, 200),
-      fonte: this.generatedBy
+      fonte: this.generatedBy,
     };
 
     this.saving = true;
@@ -199,8 +217,32 @@ export class RecommendationsComponent {
     });
   }
 
+  saveContest() {
+    this.savingContest = true;
+
+    const payload: Recommendation = {
+      concurso_jogado: this.contest,
+      id: this.contestId || undefined,
+    };
+
+    this.api.updateRecommendation(payload).subscribe({
+      next: () => {
+        this.showContestModal = false;
+        this.showToast('success', 'Concurso salvo com sucesso');
+        this.load();
+      },
+      error: () => this.showToast('error', 'Falha ao salvar o concurso'),
+      complete: () => {
+        this.savingContest = false;
+        this.contestId = null;
+        this.contest = '';
+      }
+    });
+  }
+
   closeModal() {
     this.showModal = false;
+    this.showContestModal = false;
     this.generated = null;
   }
 

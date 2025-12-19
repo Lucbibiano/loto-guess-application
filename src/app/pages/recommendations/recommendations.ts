@@ -236,8 +236,35 @@ export class RecommendationsComponent {
         this.savingContest = false;
         this.contestId = null;
         this.contest = '';
-      }
+      },
     });
+  }
+
+  hasDuplicateSequence(
+    current: number[] | string | undefined,
+    all: { numeros?: number[] | string }[]
+  ): boolean {
+    if (!current || !Array.isArray(current)) return false;
+
+    const normalize = (nums: number[]) =>
+      nums
+        .slice()
+        .sort((a, b) => a - b)
+        .join(',');
+
+    const currentKey = normalize(current);
+
+    let count = 0;
+
+    for (const r of all) {
+      if (!Array.isArray(r.numeros)) continue;
+      if (normalize(r.numeros) === currentKey) {
+        count++;
+        if (count > 1) return true;
+      }
+    }
+
+    return false;
   }
 
   closeModal() {

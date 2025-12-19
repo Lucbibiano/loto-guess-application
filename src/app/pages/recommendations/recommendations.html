@@ -43,7 +43,7 @@
     </div>
 
     <div *ngIf="!loadingScreen && recommendations.length > 0">
-      <div *ngFor="let r of recommendations" class="card">
+      <div *ngFor="let r of recommendations" class="card" [ngClass]="{ 'border-danger': hasDuplicateSequence(r.numeros, recommendations) }">
         <div style="display: flex; justify-content: space-between; align-items: flex-start">
           <div>
             <div class="muted text-xs">Gerado em {{ r.created_at | date : 'medium' }}</div>

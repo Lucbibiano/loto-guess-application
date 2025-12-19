@@ -16,6 +16,7 @@
       <button (click)="generate()" [disabled]="generating || generatingAI">
         {{ generatingAI ? 'Gerando...' : 'Gerar Recomendação com IA' }}
       </button>
+      <mat-slide-toggle [(ngModel)]="isMultiple">Gerar multiplas</mat-slide-toggle>
       <button (click)="generateLogic()" [disabled]="generating || generatingAI">
         {{ generating ? 'Gerando...' : 'Gerar Recomendação sem IA' }}
       </button>
@@ -43,7 +44,11 @@
     </div>
 
     <div *ngIf="!loadingScreen && recommendations.length > 0">
-      <div *ngFor="let r of recommendations" class="card" [ngClass]="{ 'border-danger': hasDuplicateSequence(r.numeros, recommendations) }">
+      <div
+        *ngFor="let r of recommendations"
+        class="card"
+        [ngClass]="{ 'border-danger': hasDuplicateSequence(r.numeros, recommendations) }"
+      >
         <div style="display: flex; justify-content: space-between; align-items: flex-start">
           <div>
             <div class="muted text-xs">Gerado em {{ r.created_at | date : 'medium' }}</div>
@@ -52,10 +57,11 @@
 
             <div *ngIf="r.fonte === 'IA'" class="muted text-xs">Gerado por {{ r.fonte }} 🤖</div>
 
-            <div *ngIf="r.concurso_jogado" class="muted text-xs text-success"> Concurso jogado: {{ r.concurso_jogado }}</div>
+            <div *ngIf="r.concurso_jogado" class="muted text-xs text-success">
+              Concurso jogado: {{ r.concurso_jogado }}
+            </div>
 
-            <div *ngIf="!r.concurso_jogado" class="muted text-xs text-danger"> Não jogado</div>
-           
+            <div *ngIf="!r.concurso_jogado" class="muted text-xs text-danger">Não jogado</div>
 
             <div class="row">
               <div class="col numbers d-flex flex-wrap" style="margin-top: 6px">
@@ -100,9 +106,9 @@
   <app-modal *ngIf="showModal" (close)="closeModal()">
     <h4>Recomendação gerada</h4>
 
-    <div style="margin: 8px 0">
-      <div class="big">{{ formatNumbersForDisplay(generated?.numeros) }}</div>
-      <div *ngIf="generated?.justificativa" class="muted">{{ generated.justificativa }}</div>
+    <div *ngFor="let gen of generated" style="margin: 8px 0">
+      <div class="big">{{ formatNumbersForDisplay(gen?.numeros) }}</div>
+      <div *ngIf="gen?.justificativa" class="muted">{{ gen.justificativa }}</div>
     </div>
 
     <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px">

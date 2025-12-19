@@ -35,9 +35,9 @@ export class ApiService {
     return this.http.delete(`${this.base}/v1/recommendations/${deleteId}`, { headers });
   }
 
-  generateRecommendation(): Observable<any> {
+  generateRecommendation(isMultiple: boolean): Observable<any> {
     const headers = this.authHeader();
-    return this.http.post(`${this.base}/v1/generate/guess-with-ia`, {}, { headers });
+    return this.http.post(`${this.base}/v1/generate/guess-with-ia?multiple=${isMultiple}`, {}, { headers });
   }
 
   generateRecommendationLogic(): Observable<any> {

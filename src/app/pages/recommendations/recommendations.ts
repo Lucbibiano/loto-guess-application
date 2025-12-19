@@ -5,7 +5,9 @@ import { ApiService } from '../../services/api';
 import { ModalComponent } from '../../shared/modal/modal';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 
 @Component({
   standalone: true,
@@ -18,6 +20,7 @@ import { FormsModule } from '@angular/forms';
     MatButtonModule,
     MatIconModule,
     FormsModule,
+    MatSlideToggleModule,
   ],
   templateUrl: './recommendations.html',
 })
@@ -33,6 +36,7 @@ export class RecommendationsComponent {
   showModal = false;
   showContestModal = false;
   savingContest = false;
+  isMultiple = false;
   saving = false;
   contest = '';
   contestId: number | null = null;
@@ -87,10 +91,9 @@ export class RecommendationsComponent {
   generate() {
     this.generatingAI = true;
     this.generated = null;
-    this.api.generateRecommendation().subscribe({
+    this.api.generateRecommendation(this.isMultiple).subscribe({
       next: (res) => {
-        const payload = res?.numeros ? res : res?.recommendation || res;
-        this.generated = payload;
+        this.generated = res;
         this.showModal = true;
       },
       error: () => this.showToast('error', 'Falha ao gerar a recomendação.'),
@@ -186,34 +189,42 @@ export class RecommendationsComponent {
   }
 
   async saveGenerated() {
-    if (!this.generated?.numeros) {
-      this.showToast('error', 'Nada a salvar');
+    if (!Array.isArray(this.generated) || this.generated.length === 0) {
       return;
     }
 
-    const nums = this.normalizeNumbers(this.generated.numeros);
-    const uniques = Array.from(new Set(nums));
-    if (uniques.length !== 15) {
-      this.showToast('error', 'Recomendação deve ter 15 números únicos');
-      return;
-    }
+    const requests = this.generated.map((gen) => {
+      const nums = this.normalizeNumbers(gen.numeros);
+      const uniques = Array.from(new Set(nums));
 
-    const payload: Recommendation = {
-      numeros: uniques.sort((a, b) => a - b),
-      justificativa: (this.generated.justificativa || 'Gerado via IA').toString().slice(0, 200),
-      fonte: this.generatedBy,
-    };
+      if (uniques.length !== 15) {
+        throw new Error('Recomendação deve ter 15 números únicos');
+      }
+
+      const payload: Recommendation = {
+        numeros: uniques.sort((a, b) => a - b),
+        justificativa: (gen.justificativa || 'Gerado via IA').toString().slice(0, 200),
+        fonte: this.generatedBy,
+      };
+
+      return this.api.saveRecommendation(payload);
+    });
 
     this.saving = true;
-    this.api.saveRecommendation(payload).subscribe({
+
+    forkJoin(requests).subscribe({
       next: () => {
         this.showModal = false;
         this.generated = null;
-        this.showToast('success', 'Recomendação salva com sucesso');
+        this.showToast('success', 'Recomendações salvas com sucesso');
         this.load();
       },
-      error: () => this.showToast('error', 'Falha ao salvar recomendação'),
-      complete: () => (this.saving = false),
+      error: (err) => {
+        this.showToast('error', 'Falha ao salvar uma ou mais recomendações');
+      },
+      complete: () => {
+        this.saving = false;
+      },
     });
   }
 

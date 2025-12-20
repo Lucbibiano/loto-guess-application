@@ -47,7 +47,14 @@
       <div
         *ngFor="let r of recommendations"
         class="card"
-        [ngClass]="{ 'border-danger': hasDuplicateSequence(r.numeros, recommendations) }"
+        [ngClass]="{
+          'border-danger': hasDuplicateSequenceNotPlayed(
+            r.numeros,
+            r.id,
+            r.concurso_jogado,
+            recommendations
+          )
+        }"
       >
         <div style="display: flex; justify-content: space-between; align-items: flex-start">
           <div>

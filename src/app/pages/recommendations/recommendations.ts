@@ -251,10 +251,14 @@ export class RecommendationsComponent {
     });
   }
 
-  hasDuplicateSequence(
-    current: number[] | string | undefined,
-    all: { numeros?: number[] | string }[]
+hasDuplicateSequenceNotPlayed(
+  current: number[] | string | undefined,
+  currentId: number | undefined,
+  currentContestPlayed: string | null | undefined,
+  all: { id?: number; numeros?: number[] | string; concurso_jogado?: string | null }[]
   ): boolean {
+    if (currentContestPlayed) return false;
+
     if (!current || !Array.isArray(current)) return false;
 
     const normalize = (nums: number[]) =>
@@ -265,17 +269,13 @@ export class RecommendationsComponent {
 
     const currentKey = normalize(current);
 
-    let count = 0;
-
-    for (const r of all) {
-      if (!Array.isArray(r.numeros)) continue;
-      if (normalize(r.numeros) === currentKey) {
-        count++;
-        if (count > 1) return true;
-      }
-    }
-
-    return false;
+    return all.some(
+      (r) =>
+        r.id !== currentId && 
+        Array.isArray(r.numeros) &&
+        normalize(r.numeros) === currentKey &&
+        !r.concurso_jogado
+    );
   }
 
   closeModal() {

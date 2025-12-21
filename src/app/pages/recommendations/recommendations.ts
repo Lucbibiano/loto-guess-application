@@ -251,11 +251,11 @@ export class RecommendationsComponent {
     });
   }
 
-hasDuplicateSequenceNotPlayed(
-  current: number[] | string | undefined,
-  currentId: number | undefined,
-  currentContestPlayed: string | null | undefined,
-  all: { id?: number; numeros?: number[] | string; concurso_jogado?: string | null }[]
+  hasDuplicateSequenceNotPlayed(
+    current: number[] | string | undefined,
+    currentId: number | undefined,
+    currentContestPlayed: string | null | undefined,
+    all: { id?: number; numeros?: number[] | string; concurso_jogado?: string | null }[]
   ): boolean {
     if (currentContestPlayed) return false;
 
@@ -271,11 +271,27 @@ hasDuplicateSequenceNotPlayed(
 
     return all.some(
       (r) =>
-        r.id !== currentId && 
+        r.id !== currentId &&
         Array.isArray(r.numeros) &&
         normalize(r.numeros) === currentKey &&
         !r.concurso_jogado
     );
+  }
+
+  findedNumber(number: number, recommendation: any): boolean {
+    if (!recommendation.acertos) return false;
+
+    if (recommendation.acertos.includes(number)) {
+      return true;
+    }
+    return false;
+  }
+
+  isWin(total_acerto: number | undefined): boolean {
+    if (total_acerto && total_acerto >= 11) {
+      return true;
+    }
+    return false;
   }
 
   closeModal() {

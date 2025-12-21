@@ -33,7 +33,7 @@
         margin-bottom: 12px;
       "
     >
-      <h3>Recomendações</h3>
+      <h3>Jogos</h3>
       <div class="muted">Total: {{ recommendations.length }}</div>
     </div>
 
@@ -68,26 +68,52 @@
               Concurso jogado: {{ r.concurso_jogado }}
             </div>
 
+            <div *ngIf="r.concurso_jogado" class="mt-2 text-base fw-bold" [ngClass]="{ 'win-number': isWin(r.total_acertos), 'lost-number': !isWin(r.total_acertos) }">
+              Número de acertos: {{ r.total_acertos }}
+            </div>
+
             <div *ngIf="!r.concurso_jogado" class="muted text-xs text-danger">Não jogado</div>
 
             <div class="row">
               <div class="col numbers d-flex flex-wrap" style="margin-top: 6px">
-                <div class="d-flex flex-wrap gap-2">
-                  <ng-container *ngFor="let n of normalizeNumbers(r.numeros)">
-                    <span class="px-2 py-1" style="width: 35px">{{ n }}</span>
-                  </ng-container>
+                <div class="numbers mt-2">
+                  <div class="fw-bold mb-1">
+                    Números recomendados:
+                    <div class="mt-1 d-flex flex-wrap gap-2">
+                      <ng-container *ngFor="let n of normalizeNumbers(r.numeros)">
+                        <span
+                          class="px-2 py-1"
+                          [ngClass]="{ 'finded-number': findedNumber(n, r) }"
+                          style="width: 35px"
+                          >{{ n }}</span
+                        >
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="numbers mt-2">
+                  <div class="fw-bold mb-1">
+                   <div> Dezenas sorteadas: </div>
+                    <div class="mt-1 d-flex flex-wrap gap-2">
+                      <ng-container *ngFor="let s of normalizeNumbers(r.dezenas_sorteadas)">
+                        <span class="px-2 py-1 bg-info" style="width: 35px">{{ s }}</span>
+                      </ng-container>
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <div
                 class="col-auto d-flex align-items-start"
-                style="margin-top: 6px; margin-right: -10%"
+                style="margin-top: -5%; margin-right: 1%"
               >
                 <button
                   mat-icon-button
                   color="warn"
                   (click)="deleteRecommendation(r.id)"
                   aria-label="Excluir recomendação"
+                  alt="Excluir recomendação"
                 >
                   <mat-icon>delete</mat-icon>
                 </button>
@@ -97,6 +123,7 @@
                   color="warn"
                   (click)="editContest(r.id)"
                   aria-label="Editar concurso"
+                  alt="Editar concurso"
                 >
                   <mat-icon>edit</mat-icon>
                 </button>

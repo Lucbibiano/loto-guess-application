@@ -5,4 +5,7 @@ export interface Recommendation {
   created_at?: string;
   fonte?: string;
   concurso_jogado?: string;
+  dezenas_sorteadas?: number[];
+  acertos?: number[];
+  total_acertos?: number;
 }

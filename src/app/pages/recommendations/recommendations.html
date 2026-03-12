@@ -68,7 +68,7 @@
               Concurso jogado: {{ r.concurso_jogado }}
             </div>
 
-            <div *ngIf="r.concurso_jogado" class="mt-2 text-base fw-bold" [ngClass]="{ 'win-number': isWin(r.total_acertos), 'lost-number': !isWin(r.total_acertos) }">
+            <div *ngIf="r.concurso_jogado && r.dezenas_sorteadas && r.dezenas_sorteadas.length > 0" class="mt-2 text-base fw-bold" [ngClass]="{ 'win-number': isWin(r.total_acertos), 'lost-number': !isWin(r.total_acertos) }">
               Número de acertos: {{ r.total_acertos }} {{ isWin(r.total_acertos) ? '🤑' : '😢'}} 
             </div>
 

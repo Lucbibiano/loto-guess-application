@@ -37,7 +37,7 @@ export class ApiService {
 
   generateRecommendation(isMultiple: boolean): Observable<any> {
     const headers = this.authHeader();
-    return this.http.post(`${this.base}/v1/generate/guess-with-ia?multiple=${isMultiple}`, {}, { headers });
+    return this.http.post(`${this.base}/v1/generate/guess-with-ia?multiple=${isMultiple}&mcp=true`, {}, { headers });
   }
 
   generateRecommendationLogic(): Observable<any> {

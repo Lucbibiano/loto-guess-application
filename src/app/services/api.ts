@@ -34,11 +34,11 @@ export class ApiService {
     const headers = this.authHeader();
     return this.http.delete(`${this.base}/v1/recommendations/${deleteId}`, { headers });
   }
+  generateRecommendation(isMultiple: boolean): Observable<any> {
 
-  generateRecommendation(isMultiple: boolean, turboMode = false): Observable<any> {
     const headers = this.authHeader();
     return this.http.post(
-      `${this.base}/v1/generate/guess-with-ia?multiple=${isMultiple}&mcp=true&turboMode=${turboMode}`,
+      `${this.base}/v1/generate/guess-with-ia?multiple=${isMultiple}&mcp=true`,
       {},
       { headers }
     );

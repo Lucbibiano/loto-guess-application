@@ -13,14 +13,11 @@
       <button (click)="updateContests()" [disabled]="updatingContests">
         {{ generating ? 'Atualizando...' : 'Atualizar concursos' }}
       </button>
-      <button (click)="generate()" [disabled]="generating || generatingAI || generatingTurboAI">
+      <button (click)="generate()" [disabled]="generating || generatingAI">
         {{ generatingAI ? 'Gerando...' : 'Gerar Recomendação com IA' }}
       </button>
-      <button (click)="generate(true)" [disabled]="generating || generatingAI || generatingTurboAI">
-        {{ generatingTurboAI ? 'Gerando...' : 'Modo Turbo IA' }}
-      </button>
       <mat-slide-toggle [(ngModel)]="isMultiple">Gerar multiplas</mat-slide-toggle>
-      <button (click)="generateLogic()" [disabled]="generating || generatingAI || generatingTurboAI">
+      <button (click)="generateLogic()" [disabled]="generating || generatingAI">
         {{ generating ? 'Gerando...' : 'Gerar Recomendação sem IA' }}
       </button>
       <button (click)="logout()" class="ghost">Sair</button>

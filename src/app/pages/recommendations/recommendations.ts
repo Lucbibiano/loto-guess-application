@@ -29,7 +29,6 @@ export class RecommendationsComponent {
   loadingScreen = false;
   generating = false;
   generatingAI = false;
-  generatingTurboAI = false;
   generatedBy = '';
   updatingContests = false;
   contestsUpToDate = false;
@@ -89,16 +88,14 @@ export class RecommendationsComponent {
     }, 2000);
   }
 
-  generate(turboMode = false) {
-    if (turboMode) {
-      this.generatingTurboAI = true;
-    } else {
+  generate() {
+
       this.generatingAI = true;
-    }
+    
 
     this.generated = null;
 
-    this.api.generateRecommendation(turboMode ? false : this.isMultiple, turboMode).subscribe({
+    this.api.generateRecommendation(this.isMultiple).subscribe({
       next: (res) => {
         this.generated = res;
         this.showModal = true;
@@ -106,8 +103,7 @@ export class RecommendationsComponent {
       error: () => this.showToast('error', 'Falha ao gerar a recomendação.'),
       complete: () => {
         this.generatingAI = false;
-        this.generatingTurboAI = false;
-        this.generatedBy = turboMode ? 'IA Turbo' : 'IA';
+        this.generatedBy = 'IA';
         this.triggerUIUpdate();
       },
     });

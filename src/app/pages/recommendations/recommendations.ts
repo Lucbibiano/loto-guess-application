@@ -207,7 +207,7 @@ export class RecommendationsComponent {
 
       const payload: Recommendation = {
         numeros: uniques.sort((a, b) => a - b),
-        justificativa: (gen.justificativa || 'Gerado via IA').toString().slice(0, 200),
+        justificativa: (gen.justificativa || 'Gerado via IA').toString(),
         fonte: this.generatedBy,
       };
 
